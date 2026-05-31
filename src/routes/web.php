@@ -13,4 +13,6 @@ Route::get('/ai_index', function () {
 });
 
 Route::get('/question', [QuestionController::class, 'index']);
+Route::post('/question', [QuestionController::class, 'store']);
+
 Route::get('/ansers', [AnsersController::class, 'index']);

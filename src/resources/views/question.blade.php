@@ -180,14 +180,18 @@
         <p class="card-title">AI に質問する</p>
         <p class="card-subtitle">疑問に思ったことを何でも聞いてみましょう。</p>
 
-        <label class="label" for="question">質問事項を入力してください</label>
-        <textarea
-            id="question"
-            class="input"
-            placeholder="例：Laravelのルーティングはどのように動作しますか？"
-        ></textarea>
+        <form action="/question" method="POST">
+            @csrf
+            <label class="label" for="question">質問事項を入力してください</label>
+            <textarea
+                id="question"
+                name="question"
+                class="input"
+                placeholder="例：Laravelのルーティングはどのように動作しますか？"
+            ></textarea>
 
-        <button class="btn" type="button">回答を生成</button>
+            <button class="btn" type="submit">回答を生成</button>
+        </form>
     </div>
 
     <a href="/ansers" class="footer-link">回答一覧を見る &rarr;</a>

@@ -127,6 +127,16 @@
             color: #065f46;
         }
 
+        .item-badge.pending {
+            background: #fef9c3;
+            color: #92400e;
+        }
+
+        .item-badge.failed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
         .item-date {
             font-size: 12px;
             color: #b0b3c6;
@@ -152,6 +162,65 @@
             color: #4a4a6a;
             line-height: 1.7;
         }
+
+        .item-answer h1, .item-answer h2, .item-answer h3 {
+            font-weight: 700;
+            color: #1a1a2e;
+            margin: 16px 0 8px;
+        }
+
+        .item-answer h1 { font-size: 18px; }
+        .item-answer h2 { font-size: 16px; }
+        .item-answer h3 { font-size: 14px; }
+
+        .item-answer p {
+            margin-bottom: 10px;
+        }
+
+        .item-answer ul, .item-answer ol {
+            padding-left: 20px;
+            margin-bottom: 10px;
+        }
+
+        .item-answer li {
+            margin-bottom: 4px;
+        }
+
+        .item-answer code {
+            background: #f0f0f8;
+            color: #6d28d9;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .item-answer pre {
+            background: #1a1a2e;
+            color: #e2e8f0;
+            padding: 16px;
+            border-radius: 10px;
+            overflow-x: auto;
+            margin-bottom: 10px;
+        }
+
+        .item-answer pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+            font-size: 13px;
+        }
+
+        .item-answer blockquote {
+            border-left: 3px solid #667eea;
+            padding-left: 12px;
+            color: #8b8fa8;
+            margin-bottom: 10px;
+        }
+
+        .item-answer strong { font-weight: 700; color: #1a1a2e; }
+        .item-answer em { font-style: italic; }
+        .item-answer hr { border: none; border-top: 1px solid #f0f0f5; margin: 12px 0; }
 
         .empty-state {
             text-align: center;
@@ -209,30 +278,43 @@
             <p class="page-subtitle">生成された質問と回答の履歴です。</p>
         </div>
 
-        {{-- 回答データがある場合はここにループを追加する --}}
-        <div class="empty-state">
-            <div class="empty-icon">📭</div>
-            <p class="empty-title">まだ回答がありません</p>
-            <p class="empty-desc">質問を入力して、最初の回答を生成してみましょう。</p>
-            <a href="/question" class="btn-outline">質問する</a>
-        </div>
-
-        {{--
-        <div class="list">
-            <div class="item">
-                <div class="item-meta">
-                    <span class="item-badge q">Q</span>
-                    <span class="item-date">2026-05-31</span>
-                </div>
-                <p class="item-question">Laravelのルーティングはどのように動作しますか？</p>
-                <hr class="divider">
-                <div class="item-meta">
-                    <span class="item-badge a">A</span>
-                </div>
-                <p class="item-answer">Laravelのルーティングは routes/web.php に定義され...</p>
+        @if ($ansers->isEmpty())
+            <div class="empty-state">
+                <div class="empty-icon">📭</div>
+                <p class="empty-title">まだ回答がありません</p>
+                <p class="empty-desc">質問を入力して、最初の回答を生成してみましょう。</p>
+                <a href="/question" class="btn-outline">質問する</a>
             </div>
-        </div>
-        --}}
+        @else
+            <div class="list">
+                @foreach ($ansers as $anser)
+                    <div class="item">
+                        <div class="item-meta">
+                            <span class="item-badge q">Q</span>
+                            <span class="item-date">{{ $anser->created_at->format('Y-m-d H:i') }}</span>
+                        </div>
+                        <p class="item-question">{{ $anser->question }}</p>
+                        <hr class="divider">
+                        <div class="item-meta">
+                            @if ($anser->status === 1)
+                                <span class="item-badge a">A</span>
+                            @elseif ($anser->status === 2)
+                                <span class="item-badge failed">生成失敗</span>
+                            @else
+                                <span class="item-badge pending">生成中...</span>
+                            @endif
+                        </div>
+                        <div class="item-answer markdown-body" data-markdown="{{ e($anser->answer ?? '回答を生成できませんでした。') }}"></div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
     </div>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+        document.querySelectorAll('.markdown-body').forEach(el => {
+            el.innerHTML = marked.parse(el.dataset.markdown);
+        });
+    </script>
 </body>
 </html>
